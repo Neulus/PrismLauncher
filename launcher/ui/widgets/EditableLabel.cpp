@@ -46,6 +46,9 @@ EditableLabel::EditableLabel(QWidget* parent) : QWidget(parent), m_edit(new QTex
     m_edit->installEventFilter(this);
     m_edit->setFrameStyle(QFrame::NoFrame);
     m_edit->setTabChangesFocus(true);
+    m_edit->setStyleSheet(
+        QStringLiteral("QTextEdit { background: transparent; border: none; padding: 0px; }"
+                       "QTextEdit:focus { background: palette(alternate-base); border-radius: 8px; }"));
 
     updatePalette();
 }
@@ -56,6 +59,17 @@ void EditableLabel::setText(const QString& text)
     m_edit->setAlignment(Qt::AlignHCenter);
     m_edit->document()->clearUndoRedoStacks();
     autoResize(m_edit);
+}
+
+void EditableLabel::changeEvent(QEvent* event)
+{
+    // the editor has its own style sheet, so it doesn't inherit our font
+    if (event->type() == QEvent::FontChange) {
+        m_edit->setFont(font());
+        m_edit->setAlignment(Qt::AlignHCenter);
+        autoResize(m_edit);
+    }
+    QWidget::changeEvent(event);
 }
 
 void EditableLabel::updatePalette()

@@ -1088,13 +1088,8 @@ QStringList MinecraftInstance::getLogFileSearchPaths()
     return { FS::PathCombine(gameRoot(), "crash-reports"), FS::PathCombine(gameRoot(), "logs"), gameRoot() };
 }
 
-QString MinecraftInstance::getStatusbarDescription()
+QStringList MinecraftInstance::getStatusDetails()
 {
-    QStringList traits;
-    if (hasVersionBroken()) {
-        traits.append(tr("broken"));
-    }
-
     QString mcVersion = m_components->getComponentVersion("net.minecraft");
     if (mcVersion.isEmpty()) {
         // Load component info if needed
@@ -1104,27 +1099,25 @@ QString MinecraftInstance::getStatusbarDescription()
         mcVersion = m_components->getComponentVersion("net.minecraft");
     }
 
-    QString description;
-    description.append(tr("Minecraft %1").arg(mcVersion));
+    QStringList details{ tr("Minecraft %1").arg(mcVersion) };
+    if (hasVersionBroken()) {
+        details.append(tr("Version is broken"));
+    }
     if (m_settings->get("ShowGameTime").toBool()) {
+        const bool withoutDays = APPLICATION->settings()->get("ShowGameTimeWithoutDays").toBool();
         if (lastTimePlayed() > 0 && lastLaunch() > 0) {
-            QDateTime lastLaunchTime = QDateTime::fromMSecsSinceEpoch(lastLaunch());
-            description.append(
-                tr(", last played on %1 for %2")
-                    .arg(QLocale().toString(lastLaunchTime, QLocale::ShortFormat))
-                    .arg(Time::prettifyDuration(lastTimePlayed(), APPLICATION->settings()->get("ShowGameTimeWithoutDays").toBool())));
+            const QDateTime lastLaunchTime = QDateTime::fromMSecsSinceEpoch(lastLaunch());
+            details.append(tr("Last played: %1").arg(QLocale().toString(lastLaunchTime, QLocale::ShortFormat)));
+            details.append(tr("for %1").arg(Time::prettifyDuration(lastTimePlayed(), withoutDays)));
         }
-
         if (totalTimePlayed() > 0) {
-            description.append(
-                tr(", total played for %1")
-                    .arg(Time::prettifyDuration(totalTimePlayed(), APPLICATION->settings()->get("ShowGameTimeWithoutDays").toBool())));
+            details.append(tr("Total played: %1").arg(Time::prettifyDuration(totalTimePlayed(), withoutDays)));
         }
     }
     if (hasCrashed()) {
-        description.append(tr(", has crashed."));
+        details.append(tr("Crashed last time"));
     }
-    return description;
+    return details;
 }
 
 QList<LaunchStep::Ptr> MinecraftInstance::createUpdateTask()

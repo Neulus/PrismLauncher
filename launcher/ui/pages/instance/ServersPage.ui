@@ -156,31 +156,55 @@
    <addaction name="actionRefresh"/>
   </widget>
   <action name="actionAdd">
+   <property name="icon">
+    <iconset theme="add"/>
+   </property>
+   <property name="primary" stdset="0">
+    <bool>true</bool>
+   </property>
    <property name="text">
     <string>Add</string>
    </property>
   </action>
   <action name="actionRemove">
+   <property name="icon">
+    <iconset theme="delete"/>
+   </property>
+   <property name="destructive" stdset="0">
+    <bool>true</bool>
+   </property>
    <property name="text">
     <string>Remove</string>
    </property>
   </action>
   <action name="actionMove_Up">
+   <property name="icon">
+    <iconset theme="arrow-up"/>
+   </property>
    <property name="text">
     <string>Move Up</string>
    </property>
   </action>
   <action name="actionMove_Down">
+   <property name="icon">
+    <iconset theme="arrow-down"/>
+   </property>
    <property name="text">
     <string>Move Down</string>
    </property>
   </action>
   <action name="actionJoin">
+   <property name="icon">
+    <iconset theme="launch"/>
+   </property>
    <property name="text">
     <string>Join</string>
    </property>
   </action>
   <action name="actionRefresh">
+   <property name="icon">
+    <iconset theme="refresh"/>
+   </property>
    <property name="text">
     <string>Refresh</string>
    </property>

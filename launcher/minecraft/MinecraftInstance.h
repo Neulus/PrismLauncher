@@ -141,7 +141,7 @@ class MinecraftInstance : public BaseInstance {
 
     QStringList getLogFileSearchPaths() override;
 
-    QString getStatusbarDescription() override;
+    QStringList getStatusDetails() override;
 
     // FIXME: remove
     virtual QStringList getClassPath();

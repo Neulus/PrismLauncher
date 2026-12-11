@@ -854,6 +854,8 @@ SET(LAUNCHER_SOURCES
     ui/themes/DarkTheme.h
     ui/themes/ITheme.cpp
     ui/themes/ITheme.h
+    ui/themes/PrismTheme.cpp
+    ui/themes/PrismTheme.h
     ui/themes/HintOverrideProxyStyle.cpp
     ui/themes/HintOverrideProxyStyle.h
     ui/themes/SystemTheme.cpp
@@ -1143,6 +1145,17 @@ SET(LAUNCHER_SOURCES
     ui/widgets/EditableLabel.h
     ui/widgets/EditableLabel.cpp
 
+    # GUI - main window chrome
+    ui/MacWindowChrome.h
+    ui/widgets/AccountBadge.h
+    ui/widgets/AccountBadge.cpp
+    ui/widgets/ChromeButton.h
+    ui/widgets/ChromeButton.cpp
+    ui/widgets/InstanceSidebar.h
+    ui/widgets/InstanceSidebar.cpp
+    ui/widgets/WindowHeader.h
+    ui/widgets/WindowHeader.cpp
+
     # GUI - instance group view
     ui/instanceview/InstanceProxyModel.cpp
     ui/instanceview/InstanceProxyModel.h
@@ -1161,6 +1174,7 @@ if (APPLE)
     set(LAUNCHER_SOURCES
         ${LAUNCHER_SOURCES}
         ui/themes/ThemeManager.mm
+        ui/MacWindowChrome.mm
     )
 endif()
 
@@ -1190,6 +1204,12 @@ if(WIN32)
     )
 endif()
 
+include(resources/prism/GeneratePrismIcons.cmake)
+prism_generate_icon_theme(VARIANT prism_dark PRIMARY "#E9E9EC" ACCENT "#96DB5B" DANGER "#FF6B6B" WARNING "#F5B841"
+    DISPLAY_NAME "Prism (Light Lines)" OUT_QRC_VAR PRISM_DARK_ICONS_QRC)
+prism_generate_icon_theme(VARIANT prism_light PRIMARY "#2B2B30" ACCENT "#3F8F1C" DANGER "#D93C3C" WARNING "#C98A00"
+    DISPLAY_NAME "Prism (Dark Lines)" OUT_QRC_VAR PRISM_LIGHT_ICONS_QRC)
+
 qt_add_resources(LAUNCHER_RESOURCES
     resources/backgrounds/backgrounds.qrc
     resources/multimc/multimc.qrc
@@ -1203,6 +1223,9 @@ qt_add_resources(LAUNCHER_RESOURCES
     resources/flat_white/flat_white.qrc
     resources/documents/documents.qrc
     resources/shaders/shaders.qrc
+    resources/prism/theme/prism_theme.qrc
+    "${PRISM_DARK_ICONS_QRC}"
+    "${PRISM_LIGHT_ICONS_QRC}"
     "${CMAKE_CURRENT_BINARY_DIR}/../${Launcher_Branding_LogoQRC}"
 )
 

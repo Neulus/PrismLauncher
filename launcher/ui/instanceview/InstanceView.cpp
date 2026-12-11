@@ -51,6 +51,9 @@
 #include "VisualGroup.h"
 #include "ui/themes/CatPainter.h"
 #include "ui/themes/ThemeManager.h"
+#include "ui/widgets/ChromeButton.h"
+
+#include <BuildConfig.h>
 
 #include <Application.h>
 #include <InstanceList.h>
@@ -61,9 +64,39 @@ InstanceView::InstanceView(QWidget* parent) : QAbstractItemView(parent)
     setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
     setAcceptDrops(true);
     setAutoScroll(true);
+    viewport()->setMouseTracking(true);
     setPaintCat(APPLICATION->settings()->get("TheCat").toBool());
     connect(verticalScrollBar(), &QScrollBar::valueChanged, viewport(), QOverload<>::of(&QWidget::update));
     connect(horizontalScrollBar(), &QScrollBar::valueChanged, viewport(), QOverload<>::of(&QWidget::update));
+}
+
+void InstanceView::setBottomLeftOverlay(const QSize& size)
+{
+    m_overlay = size;
+    updateScrollbar();
+    viewport()->update();
+}
+
+void InstanceView::setHoveredIndex(const QModelIndex& index)
+{
+    if (index == m_hoveredIndex) {
+        return;
+    }
+    if (m_hoveredIndex.isValid()) {
+        viewport()->update(visualRect(m_hoveredIndex));
+    }
+    m_hoveredIndex = index;
+    if (m_hoveredIndex.isValid()) {
+        viewport()->update(visualRect(m_hoveredIndex));
+    }
+}
+
+bool InstanceView::viewportEvent(QEvent* event)
+{
+    if (event->type() == QEvent::Leave) {
+        setHoveredIndex(QModelIndex());
+    }
+    return QAbstractItemView::viewportEvent(event);
 }
 
 InstanceView::~InstanceView()
@@ -140,8 +173,7 @@ void InstanceView::updateScrollbar()
         verticalScrollBar()->setRange(0, 0);
     } else {
         int totalHeight = 0;
-        // top margin
-        totalHeight += m_categoryMargin;
+        totalHeight += m_topMargin;
         int itemScroll = 0;
         for (auto category : m_groups) {
             category->m_verticalPosition = totalHeight;
@@ -154,7 +186,7 @@ void InstanceView::updateScrollbar()
         if (itemScroll == 0)
             itemScroll = 64;
 
-        totalHeight += m_bottomMargin;
+        totalHeight += m_bottomMargin + m_overlay.height();
         verticalScrollBar()->setSingleStep(itemScroll);
         const int rowsPerPage = qMax(viewport()->height() / itemScroll, 1);
         verticalScrollBar()->setPageStep(rowsPerPage * itemScroll);
@@ -247,7 +279,7 @@ QString InstanceView::groupNameAt(const QPoint& point)
 
 int InstanceView::calculateItemsPerRow() const
 {
-    return qFloor((qreal)(contentWidth()) / (qreal)(itemWidth() + m_spacing));
+    return qMax(1, qFloor((qreal)(contentWidth() + m_spacing) / (qreal)(itemWidth() + m_spacing)));
 }
 
 int InstanceView::contentWidth() const
@@ -313,6 +345,10 @@ void InstanceView::mouseMoveEvent(QMouseEvent* event)
     QPoint topLeft;
     QPoint visualPos = event->pos();
     QPoint geometryPos = event->pos() + offset();
+
+    if (event->buttons() == Qt::NoButton) {
+        setHoveredIndex(indexAt(visualPos));
+    }
 
     if (state() == ExpandingState || state() == CollapsingState) {
         return;
@@ -457,44 +493,7 @@ void InstanceView::paintEvent([[maybe_unused]] QPaintEvent* event)
     option.widget = this;
 
     if (model()->rowCount() == 0) {
-        painter.save();
-        QString emptyString = tr("Welcome!") + "\n" + tr("Click \"Add Instance\" to get started.");
-
-        // calculate the rect for the overlay
-        painter.setRenderHint(QPainter::Antialiasing, true);
-        QFont font("sans", 20);
-        font.setBold(true);
-
-        QRect bounds = viewport()->geometry();
-        bounds.moveTop(0);
-        auto innerBounds = bounds;
-        innerBounds.adjust(10, 10, -10, -10);
-
-        QColor background = QApplication::palette().color(QPalette::WindowText);
-        QColor foreground = QApplication::palette().color(QPalette::Base);
-        foreground.setAlpha(190);
-        painter.setFont(font);
-        auto fontMetrics = painter.fontMetrics();
-        auto textRect = fontMetrics.boundingRect(innerBounds, Qt::AlignHCenter | Qt::TextWordWrap, emptyString);
-        textRect.moveCenter(bounds.center());
-
-        auto wrapRect = textRect;
-        wrapRect.adjust(-10, -10, 10, 10);
-
-        // check if we are allowed to draw in our area
-        if (!event->rect().intersects(wrapRect)) {
-            return;
-        }
-
-        painter.setBrush(QBrush(background));
-        painter.setPen(foreground);
-        painter.drawRoundedRect(wrapRect, 5.0, 5.0);
-
-        painter.setPen(foreground);
-        painter.setFont(font);
-        painter.drawText(textRect, Qt::AlignHCenter | Qt::TextWordWrap, emptyString);
-
-        painter.restore();
+        paintEmptyState(&painter);
         return;
     }
 
@@ -513,6 +512,7 @@ void InstanceView::paintEvent([[maybe_unused]] QPaintEvent* event)
         option.rect = backup;
     }
 
+    const QStyle::State baseState = option.state & ~(QStyle::State_Selected | QStyle::State_HasFocus | QStyle::State_MouseOver);
     for (int i = 0; i < model()->rowCount(); ++i) {
         const QModelIndex index = model()->index(i, 0);
         if (isIndexHidden(index)) {
@@ -520,17 +520,51 @@ void InstanceView::paintEvent([[maybe_unused]] QPaintEvent* event)
         }
         Qt::ItemFlags flags = index.flags();
         option.rect = visualRect(index);
-        option.features |= QStyleOptionViewItem::WrapText;
-        if (flags & Qt::ItemIsSelectable && selectionModel()->isSelected(index)) {
-            option.state |= selectionModel()->isSelected(index) ? QStyle::State_Selected : QStyle::State_None;
-        } else {
-            option.state &= ~QStyle::State_Selected;
+        if (!option.rect.intersects(event->rect())) {
+            continue;
         }
-        option.state |= (index == currentIndex()) ? QStyle::State_HasFocus : QStyle::State_None;
+        option.features |= QStyleOptionViewItem::WrapText;
+        option.state = baseState;
+        if (flags & Qt::ItemIsSelectable && selectionModel()->isSelected(index)) {
+            option.state |= QStyle::State_Selected;
+        }
+        if (index == currentIndex()) {
+            option.state |= QStyle::State_HasFocus;
+        }
+        if (index == m_hoveredIndex) {
+            option.state |= QStyle::State_MouseOver;
+        }
         if (!(flags & Qt::ItemIsEnabled)) {
             option.state &= ~QStyle::State_Enabled;
         }
         itemDelegate()->paint(&painter, option, index);
+    }
+
+    if (!m_overlay.isEmpty() && verticalScrollBar()->value() < verticalScrollBar()->maximum()) {
+        constexpr int feather = 40;
+        const QSize scrimSize(m_overlay.width() + feather, m_overlay.height() + feather);
+        // use the window's color, because this view's own background is transparent
+        const QColor solid = window()->palette().color(QPalette::Window);
+        const qreal dpr = devicePixelRatio();
+        if (m_scrim.size() != scrimSize * dpr || m_scrim.devicePixelRatio() != dpr || m_scrimColor != solid) {
+            QColor clear = solid;
+            clear.setAlpha(0);
+            m_scrim = QImage(scrimSize * dpr, QImage::Format_ARGB32_Premultiplied);
+            m_scrim.setDevicePixelRatio(dpr);
+            m_scrim.fill(Qt::transparent);
+            m_scrimColor = solid;
+            QPainter scrimPainter(&m_scrim);
+            QLinearGradient vertical(0, 0, 0, feather);
+            vertical.setColorAt(0.0, clear);
+            vertical.setColorAt(1.0, solid);
+            scrimPainter.fillRect(QRect(QPoint(0, 0), scrimSize), vertical);
+            scrimPainter.setCompositionMode(QPainter::CompositionMode_DestinationIn);
+            QLinearGradient horizontal(m_overlay.width(), 0, scrimSize.width(), 0);
+            horizontal.setColorAt(0.0, Qt::black);
+            horizontal.setColorAt(1.0, Qt::transparent);
+            scrimPainter.fillRect(QRect(QPoint(0, 0), scrimSize), horizontal);
+        }
+        painter.drawImage(QPoint(0, viewport()->height() - scrimSize.height()), m_scrim);
     }
 
     /*
@@ -563,6 +597,53 @@ void InstanceView::paintEvent([[maybe_unused]] QPaintEvent* event)
         }
     }
 #endif
+}
+
+void InstanceView::paintEmptyState(QPainter* painter) const
+{
+    painter->save();
+    painter->setRenderHint(QPainter::Antialiasing);
+    const QPalette& pal = palette();
+    const QRect bounds = viewport()->rect().adjusted(24, 24, -24, -24 - m_overlay.height() / 2);
+
+    QFont titleFont = font();
+    titleFont.setPointSizeF(titleFont.pointSizeF() + 8);
+    titleFont.setWeight(QFont::Bold);
+    const QString title = tr("Welcome to %1").arg(BuildConfig.LAUNCHER_DISPLAYNAME);
+    const QString subtitle = tr("Add your first instance with the + button,\nor drop a modpack file anywhere in this window.");
+
+    const QFontMetrics titleMetrics(titleFont);
+    const QRect subtitleBounds =
+        fontMetrics().boundingRect(QRect(0, 0, qMin(bounds.width(), 420), 1000), Qt::AlignHCenter | Qt::TextWordWrap, subtitle);
+    constexpr int hexSize = 76;
+    const int blockHeight = hexSize + 22 + titleMetrics.height() + 8 + subtitleBounds.height();
+    int y = bounds.center().y() - blockHeight / 2;
+
+    const QRectF hexRect(bounds.center().x() - hexSize / 2.0, y, hexSize, hexSize);
+    const QPainterPath hexagon = Chrome::hexagonPath(hexRect, 12);
+    QColor accent = pal.color(QPalette::Highlight);
+    QColor wash = accent;
+    wash.setAlphaF(0.12F);
+    painter->fillPath(hexagon, wash);
+    QPen pen(accent, 2.0);
+    pen.setCapStyle(Qt::RoundCap);
+    painter->setPen(pen);
+    painter->drawPath(hexagon);
+    const QPointF center = hexRect.center();
+    painter->setPen(QPen(accent, 3.0, Qt::SolidLine, Qt::RoundCap));
+    painter->drawLine(center + QPointF(-11, 0), center + QPointF(11, 0));
+    painter->drawLine(center + QPointF(0, -11), center + QPointF(0, 11));
+    y += hexSize + 22;
+
+    painter->setFont(titleFont);
+    painter->setPen(pal.color(QPalette::WindowText));
+    painter->drawText(QRect(bounds.left(), y, bounds.width(), titleMetrics.height()), Qt::AlignHCenter, title);
+    y += titleMetrics.height() + 8;
+
+    painter->setFont(font());
+    painter->setPen(Chrome::overlay(pal, 0.55));
+    painter->drawText(QRect(bounds.left(), y, bounds.width(), subtitleBounds.height()), Qt::AlignHCenter | Qt::TextWordWrap, subtitle);
+    painter->restore();
 }
 
 void InstanceView::resizeEvent([[maybe_unused]] QResizeEvent* event)
@@ -710,8 +791,8 @@ QRect InstanceView::geometryRect(const QModelIndex& index) const
     initViewItemOption(&option);
 
     QRect out;
-    out.setTop(cat->verticalPosition() + cat->headerHeight() + 5 + cat->rowTopOf(index));
-    out.setLeft(m_spacing + x * (itemWidth() + m_spacing));
+    out.setTop(cat->verticalPosition() + cat->headerHeight() + cat->rowTopOf(index));
+    out.setLeft(m_leftMargin + x * (itemWidth() + m_spacing));
     out.setSize(itemDelegate()->sizeHint(option, index));
     m_geometryCache.insert(row, new QRect(out));
     return out;

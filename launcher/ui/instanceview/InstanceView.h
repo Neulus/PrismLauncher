@@ -36,6 +36,7 @@
 #pragma once
 
 #include <QCache>
+#include <QImage>
 #include <QLineEdit>
 #include <QListView>
 #include <QScrollBar>
@@ -79,6 +80,8 @@ class InstanceView : public QAbstractItemView {
 
     int spacing() const { return m_spacing; };
     void setPaintCat(bool visible);
+    /// Content scrolls under a widget of this size floating in the bottom left corner and fades out there.
+    void setBottomLeftOverlay(const QSize& size);
 
    public slots:
     virtual void updateGeometries() override;
@@ -103,6 +106,7 @@ class InstanceView : public QAbstractItemView {
     void mouseDoubleClickEvent(QMouseEvent* event) override;
     void paintEvent(QPaintEvent* event) override;
     void resizeEvent(QResizeEvent* event) override;
+    bool viewportEvent(QEvent* event) override;
 
     void dragEnterEvent(QDragEnterEvent* event) override;
     void dragMoveEvent(QDragMoveEvent* event) override;
@@ -119,17 +123,24 @@ class InstanceView : public QAbstractItemView {
 
     visibilityFunction m_fVisibility;
 
-    // geometry
-    int m_leftMargin = 5;
-    int m_rightMargin = 5;
-    int m_bottomMargin = 5;
-    int m_categoryMargin = 5;
-    int m_spacing = 5;
-    int m_itemWidth = 100;
+    int m_leftMargin = 16;
+    int m_rightMargin = 16;
+    int m_bottomMargin = 12;
+    QSize m_overlay;
+    QImage m_scrim;
+    QColor m_scrimColor;
+    int m_topMargin = 2;
+    int m_categoryMargin = 2;
+    int m_spacing = 0;
+    int m_itemWidth = 88;  // keep in sync with ListViewDelegate::sizeHint
     int m_currentItemsPerRow = -1;
     int m_currentCursorColumn = -1;
+    QPersistentModelIndex m_hoveredIndex;
     mutable QCache<int, QRect> m_geometryCache;
     CatPainter* m_cat = nullptr;
+
+    void setHoveredIndex(const QModelIndex& index);
+    void paintEmptyState(class QPainter* painter) const;
 
     // point where the currently active mouse action started in geometry coordinates
     QPoint m_pressedPosition;

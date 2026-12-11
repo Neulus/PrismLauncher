@@ -5,6 +5,9 @@
 #include <QMenu>
 #include <QToolBar>
 
+/// Vertically, the actions are laid out as rows grouped into cards. Each section between separators or spacers gets its
+/// own card. Actions with the dynamic property "primary" are drawn as an accent button, and "destructive" ones get a red
+/// icon.
 class WideBar : public QToolBar {
     Q_OBJECT
     // Why: so we can enable / disable alt shortcuts in toolbuttons
@@ -29,7 +32,19 @@ class WideBar : public QToolBar {
 
     void removeAction(QAction* action);
 
+    bool reservesIconColumn() const;
+    QMargins inspectorGap() const;
+
+   protected:
+    void paintEvent(QPaintEvent* event) override;
+    void changeEvent(QEvent* event) override;
+
    private:
+    friend class ActionButton;
+    void updateInspectorLayout();
+    /// Call when rows are added, removed, shown or hidden.
+    void updateSections();
+
     struct BarEntry {
         enum class Type { None, Action, Separator, Spacer } type = Type::None;
         QAction* bar_action = nullptr;

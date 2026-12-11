@@ -64,11 +64,17 @@
    <addaction name="actionManageSkins"/>
   </widget>
   <action name="actionSetDefault">
+   <property name="icon">
+    <iconset theme="star"/>
+   </property>
    <property name="text">
     <string>&amp;Set Default</string>
    </property>
   </action>
   <action name="actionNoDefault">
+   <property name="icon">
+    <iconset theme="star-off"/>
+   </property>
    <property name="checkable">
     <bool>true</bool>
    </property>
@@ -77,6 +83,9 @@
    </property>
   </action>
   <action name="actionManageSkins">
+   <property name="icon">
+    <iconset theme="skin"/>
+   </property>
    <property name="text">
     <string>&amp;Manage Skins</string>
    </property>
@@ -85,16 +94,28 @@
    </property>
   </action>
   <action name="actionAddMicrosoft">
+   <property name="icon">
+    <iconset theme="account-add"/>
+   </property>
+   <property name="primary" stdset="0">
+    <bool>true</bool>
+   </property>
    <property name="text">
     <string>&amp;Add Microsoft</string>
    </property>
   </action>
   <action name="actionAddOffline">
+   <property name="icon">
+    <iconset theme="account-add"/>
+   </property>
    <property name="text">
     <string>Add &amp;Offline</string>
    </property>
   </action>
   <action name="actionRefresh">
+   <property name="icon">
+    <iconset theme="refresh"/>
+   </property>
    <property name="text">
     <string>&amp;Refresh</string>
    </property>
@@ -103,16 +124,28 @@
    </property>
   </action>
   <action name="actionRemove">
+   <property name="icon">
+    <iconset theme="delete"/>
+   </property>
+   <property name="destructive" stdset="0">
+    <bool>true</bool>
+   </property>
    <property name="text">
     <string>Remo&amp;ve</string>
    </property>
   </action>
   <action name="actionMoveUp">
+   <property name="icon">
+    <iconset theme="arrow-up"/>
+   </property>
    <property name="text">
     <string>Move &amp;Up</string>
    </property>
   </action>
   <action name="actionMoveDown">
+   <property name="icon">
+    <iconset theme="arrow-down"/>
+   </property>
    <property name="text">
     <string>Move &amp;Down</string>
    </property>

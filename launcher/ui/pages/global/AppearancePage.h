@@ -35,8 +35,9 @@
 
 #pragma once
 
-#include <QDialog>
 #include <QLayout>
+#include <QScrollArea>
+#include <QVBoxLayout>
 #include "java/JavaChecker.h"
 #include "translations/TranslationsModel.h"
 #include "ui/pages/BasePage.h"
@@ -45,24 +46,35 @@
 class QTextCharFormat;
 class SettingsObject;
 
-class AppearancePage : public AppearanceWidget, public BasePage {
+class AppearancePage : public QWidget, public BasePage {
     Q_OBJECT
 
    public:
-    explicit AppearancePage(QWidget* parent = nullptr) : AppearanceWidget(false, parent) { layout()->setContentsMargins(0, 0, 6, 0); }
+    explicit AppearancePage(QWidget* parent = nullptr) : QWidget(parent), m_widget(new AppearanceWidget(false))
+    {
+        auto* scrollArea = new QScrollArea(this);
+        scrollArea->setWidgetResizable(true);
+        scrollArea->setWidget(m_widget);
+        auto* layout = new QVBoxLayout(this);
+        layout->setContentsMargins(0, 0, 0, 0);
+        layout->addWidget(scrollArea);
+    }
 
     QString displayName() const override { return tr("Appearance"); }
     QIcon icon() const override { return QIcon::fromTheme("appearance"); }
     QString id() const override { return "appearance-settings"; }
     QString helpPage() const override { return "Launcher-settings"; }
 
-    void openedImpl() override { loadThemeSettings(); }
+    void openedImpl() override { m_widget->loadThemeSettings(); }
 
     bool apply() override
     {
-        applySettings();
+        m_widget->applySettings();
         return true;
     }
 
-    void retranslate() override { retranslateUi(); }
+    void retranslate() override { m_widget->retranslateUi(); }
+
+   private:
+    AppearanceWidget* m_widget;
 };

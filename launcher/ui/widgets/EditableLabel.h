@@ -38,6 +38,9 @@ class EditableLabel : public QWidget {
    signals:
     void textChanged(const QString& text);
 
+   protected:
+    void changeEvent(QEvent* event) override;
+
    private:
     void updatePalette();
 

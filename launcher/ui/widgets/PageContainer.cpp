@@ -49,6 +49,7 @@
 #include <QStackedLayout>
 #include <QStyledItemDelegate>
 #include <QUrl>
+#include <QVBoxLayout>
 #include <utility>
 
 #include "settings/SettingsObject.h"
@@ -159,18 +160,19 @@ void PageContainer::createUI()
     m_pageStack = new QStackedLayout;
     m_pageList = new PageView;
     m_header = new QLabel();
+    m_header->setObjectName(QStringLiteral("pageHeader"));
 
     QFont headerLabelFont = m_header->font();
-    headerLabelFont.setBold(true);
+    headerLabelFont.setWeight(QFont::DemiBold);
     const int pointSize = headerLabelFont.pointSize();
     if (pointSize > 0) {
-        headerLabelFont.setPointSize(pointSize + 2);
+        headerLabelFont.setPointSize(pointSize + 6);
     }
     m_header->setFont(headerLabelFont);
 
     auto* headerHLayout = new QHBoxLayout;
     headerHLayout->addWidget(m_header);
-    headerHLayout->setContentsMargins(0, 6, 0, 0);
+    headerHLayout->setContentsMargins(0, 8, 0, 8);
 
     m_pageStack->setContentsMargins(0, 0, 0, 0);
     m_pageStack->addWidget(new QWidget(this));
@@ -180,7 +182,9 @@ void PageContainer::createUI()
     m_layout->addWidget(m_pageList, 0, 0, 3, 1);
     m_layout->addLayout(m_pageStack, 1, 1, 1, 1);
     m_layout->setColumnStretch(1, 4);
-    m_layout->setContentsMargins(0, 0, 0, 0);
+    m_layout->setContentsMargins(6, 6, 16, 16);
+    m_layout->setHorizontalSpacing(16);
+    m_layout->setVerticalSpacing(8);
     setLayout(m_layout);
 }
 
@@ -195,14 +199,28 @@ void PageContainer::retranslate()
     }
 }
 
+namespace {
+QVBoxLayout* buttonRow()
+{
+    constexpr int extraGap = 8;
+    auto* row = new QVBoxLayout;
+    row->setContentsMargins(0, extraGap, 0, 0);
+    return row;
+}
+}  // namespace
+
 void PageContainer::addButtons(QWidget* buttons)
 {
-    m_layout->addWidget(buttons, 2, 1, 1, 2);
+    auto* row = buttonRow();
+    row->addWidget(buttons);
+    m_layout->addLayout(row, 2, 1);
 }
 
 void PageContainer::addButtons(QLayout* buttons)
 {
-    m_layout->addLayout(buttons, 2, 1, 1, 2);
+    auto* row = buttonRow();
+    row->addLayout(buttons);
+    m_layout->addLayout(row, 2, 1);
 }
 
 void PageContainer::useSidebarStyle(bool sidebar)

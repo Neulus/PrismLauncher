@@ -119,6 +119,9 @@
    <addaction name="actionViewFolder"/>
   </widget>
   <action name="actionAddItem">
+   <property name="icon">
+    <iconset theme="file-add"/>
+   </property>
    <property name="text">
     <string>&amp;Add File</string>
    </property>
@@ -127,6 +130,12 @@
    </property>
   </action>
   <action name="actionRemoveItem">
+   <property name="icon">
+    <iconset theme="delete"/>
+   </property>
+   <property name="destructive" stdset="0">
+    <bool>true</bool>
+   </property>
    <property name="enabled">
     <bool>false</bool>
    </property>
@@ -138,6 +147,9 @@
    </property>
   </action>
   <action name="actionEnableItem">
+   <property name="icon">
+    <iconset theme="enable"/>
+   </property>
    <property name="enabled">
     <bool>false</bool>
    </property>
@@ -149,6 +161,9 @@
    </property>
   </action>
   <action name="actionDisableItem">
+   <property name="icon">
+    <iconset theme="disable"/>
+   </property>
    <property name="enabled">
     <bool>false</bool>
    </property>
@@ -160,6 +175,9 @@
    </property>
   </action>
   <action name="actionViewConfigs">
+   <property name="icon">
+    <iconset theme="configs"/>
+   </property>
    <property name="text">
     <string>View &amp;Configs</string>
    </property>
@@ -168,6 +186,9 @@
    </property>
   </action>
   <action name="actionViewFolder">
+   <property name="icon">
+    <iconset theme="viewfolder"/>
+   </property>
    <property name="text">
     <string>View &amp;Folder</string>
    </property>
@@ -176,6 +197,12 @@
    </property>
   </action>
   <action name="actionDownloadItem">
+   <property name="icon">
+    <iconset theme="download"/>
+   </property>
+   <property name="primary" stdset="0">
+    <bool>true</bool>
+   </property>
    <property name="enabled">
     <bool>false</bool>
    </property>
@@ -187,6 +214,9 @@
    </property>
   </action>
   <action name="actionUpdateItem">
+   <property name="icon">
+    <iconset theme="checkupdate"/>
+   </property>
    <property name="enabled">
     <bool>false</bool>
    </property>
@@ -198,6 +228,9 @@
    </property>
   </action>
   <action name="actionResetItemMetadata">
+   <property name="icon">
+    <iconset theme="reset"/>
+   </property>
    <property name="text">
     <string>Reset Update Metadata</string>
    </property>
@@ -206,6 +239,9 @@
    </property>
   </action>
   <action name="actionVerifyItemDependencies">
+   <property name="icon">
+    <iconset theme="verify"/>
+   </property>
    <property name="text">
     <string>Verify Dependencies</string>
    </property>
@@ -214,6 +250,9 @@
    </property>
   </action>
   <action name="actionExportMetadata">
+   <property name="icon">
+    <iconset theme="export"/>
+   </property>
    <property name="enabled">
     <bool>false</bool>
    </property>
@@ -225,6 +264,9 @@
    </property>
   </action>
   <action name="actionChangeVersion">
+   <property name="icon">
+    <iconset theme="swap"/>
+   </property>
    <property name="enabled">
     <bool>false</bool>
    </property>
@@ -239,6 +281,9 @@
    </property>
   </action>
   <action name="actionViewHomepage">
+   <property name="icon">
+    <iconset theme="homepage"/>
+   </property>
    <property name="enabled">
     <bool>false</bool>
    </property>
@@ -250,6 +295,9 @@
    </property>
   </action>
   <action name="actionLockUpdates">
+   <property name="icon">
+    <iconset theme="lock"/>
+   </property>
    <property name="text">
     <string>Lock Updates</string>
    </property>
@@ -258,6 +306,9 @@
    </property>
   </action>
   <action name="actionUnlockUpdates">
+   <property name="icon">
+    <iconset theme="unlock"/>
+   </property>
    <property name="text">
     <string>Unlock Updates</string>
    </property>

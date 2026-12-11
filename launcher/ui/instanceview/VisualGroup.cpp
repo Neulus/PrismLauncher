@@ -48,6 +48,16 @@
 #include "InstanceList.h"
 #include "InstanceView.h"
 #include "icons/IconList.h"
+#include "ui/widgets/ChromeButton.h"
+
+namespace {
+QFont headerFont()
+{
+    QFont font(QApplication::font());
+    font.setWeight(QFont::DemiBold);
+    return font;
+}
+}  // namespace
 
 VisualGroup::VisualGroup(QString text, InstanceView* view) : view(view), text(std::move(text)), collapsed(false) {}
 
@@ -73,7 +83,7 @@ void VisualGroup::update()
             if (currentRow >= rows.size()) {
                 currentRow = rows.size() - 1;
             }
-            offsetFromTop += maxRowHeight + 5;
+            offsetFromTop += maxRowHeight;
             positionInRow = 0;
             maxRowHeight = 0;
         }
@@ -146,94 +156,65 @@ VisualGroup::HitResults VisualGroup::hitScan(const QPoint& pos) const
 void VisualGroup::drawHeader(QPainter* painter, const QStyleOptionViewItem& option) const
 {
     const QString& iconKey = APPLICATION->instances()->getGroupIconKey(text);
-    bool hasIcon = !iconKey.isEmpty();
+    const bool hasIcon = !iconKey.isEmpty();
 
-    QRect optRect = option.rect;
-    optRect.setTop(optRect.top() + 7);
-    QFont font(QApplication::font());
-    font.setBold(true);
-    const QFontMetrics fontMetrics = QFontMetrics(font);
+    painter->save();
+    painter->setRenderHint(QPainter::Antialiasing);
+    const QFont font = headerFont();
+    const QFontMetrics metrics(font);
     painter->setFont(font);
 
-    QPen pen;
-    pen.setWidth(2);
-    QColor penColor = option.palette.text().color();
-    penColor.setAlphaF(0.6f);
-    pen.setColor(penColor);
-    painter->setPen(pen);
-    painter->setRenderHint(QPainter::Antialiasing);
+    const QRect& rect = option.rect;
+    const int centerY = rect.top() + headerHeight() / 2;
+    const QColor ink = option.palette.color(QPalette::WindowText);
 
-    // sizes and offsets, to keep things consistent below
-    const int arrowOffsetLeft = fontMetrics.height() / 2 + 7;
-    const int iconOffsetLeft = arrowOffsetLeft * 2;
-    const int textOffsetLeft = hasIcon ? iconOffsetLeft * 2 - fontMetrics.height() / 2 : iconOffsetLeft;
-    const int centerHeight = optRect.top() + fontMetrics.height() / 2;
-    const int iconSize = fontMetrics.height() * 1.2;
-    const QString& textToDraw = text.isEmpty() ? QObject::tr("Ungrouped") : text;
-
-    // BEGIN: arrow
+    // BEGIN: chevron
+    int x = rect.left() + 1;
     {
-        constexpr int arrowSize = 6;
-        QPolygon arrowPolygon;
+        QColor chevron = ink;
+        chevron.setAlphaF(0.55F);
+        painter->save();
+        painter->translate(x + 5, centerY + 1);
         if (collapsed) {
-            arrowPolygon << QPoint(arrowOffsetLeft - arrowSize / 2, centerHeight - arrowSize)
-                         << QPoint(arrowOffsetLeft + arrowSize / 2, centerHeight)
-                         << QPoint(arrowOffsetLeft - arrowSize / 2, centerHeight + arrowSize);
-            painter->drawPolyline(arrowPolygon);
-        } else {
-            arrowPolygon << QPoint(arrowOffsetLeft - arrowSize, centerHeight - arrowSize / 2)
-                         << QPoint(arrowOffsetLeft, centerHeight + arrowSize / 2)
-                         << QPoint(arrowOffsetLeft + arrowSize, centerHeight - arrowSize / 2);
-            painter->drawPolyline(arrowPolygon);
+            painter->rotate(-90);
         }
+        Chrome::paintChevron(painter, QPointF(0, 0), 10.0, chevron);
+        painter->restore();
+        x += 10 + 9;
     }
-    // END: arrow
+    // END: chevron
 
     // BEGIN: icon
     if (hasIcon) {
-        QRect iconRect(optRect);
-
-        iconRect.setTop(iconRect.top());
-        iconRect.setLeft(iconOffsetLeft);
-        iconRect.setHeight(iconSize);
-        iconRect.setWidth(iconSize);
-
-        iconRect.moveLeft(iconOffsetLeft);
-        iconRect.moveTop(centerHeight - iconSize / 2);
-
-        QIcon icon = APPLICATION->icons()->getIcon(iconKey);
-        icon.paint(painter, iconRect, Qt::AlignLeft | Qt::AlignVCenter);
+        const int iconSize = metrics.height();
+        const QRect iconRect(x, centerY - iconSize / 2, iconSize, iconSize);
+        APPLICATION->icons()->getIcon(iconKey).paint(painter, iconRect, Qt::AlignCenter);
+        x += iconSize + 6;
     }
     // END: icon
 
     // BEGIN: text
+    const QString& textToDraw = text.isEmpty() ? QObject::tr("Ungrouped") : text;
     {
-        QRect textRect(optRect);
-        textRect.setTop(textRect.top());
-        textRect.setLeft(textOffsetLeft);
-        textRect.setHeight(fontMetrics.height());
-        textRect.setRight(textRect.right() - 7);
-
-        painter->drawText(textRect, Qt::AlignLeft | Qt::AlignVCenter, textToDraw);
+        QColor label = ink;
+        label.setAlphaF(0.62F);
+        painter->setPen(label);
+        const QRect textRect(x, centerY - metrics.height() / 2, qMax(0, rect.right() - x), metrics.height());
+        painter->drawText(textRect, Qt::AlignLeft | Qt::AlignVCenter, metrics.elidedText(textToDraw, Qt::ElideRight, textRect.width()));
+        x += metrics.horizontalAdvance(textToDraw) + 7;
     }
     // END: text
 
-    // BEGIN: horizontal line
-    {
-        penColor.setAlphaF(0.05f);
-        pen.setColor(penColor);
-        painter->setPen(pen);
-        // startPoint is left + arrow + text + space
-        const int startPoint = optRect.left() + fontMetrics.height() +
-                               fontMetrics.size(Qt::AlignLeft | Qt::AlignVCenter, textToDraw).width() + 20 + (hasIcon ? iconSize + 3 : 0);
+    // BEGIN: hairline
+    if (x < rect.right()) {
+        QColor line = ink;
+        line.setAlphaF(0.24F);
         painter->setRenderHint(QPainter::Antialiasing, false);
-        QPolygon polygon;
-        // for some reason the height (yPos) doesn't look centered, so we are adding 1 to the center height
-        const int lineHeight = centerHeight + 1;
-        polygon << QPoint(startPoint, lineHeight) << QPoint(optRect.right() - 3, lineHeight);
-        painter->drawPolyline(polygon);
+        painter->setPen(QPen(line, 1));
+        painter->drawLine(x, centerY, rect.right(), centerY);
     }
-    // END: horizontal line
+    // END: hairline
+    painter->restore();
 }
 
 int VisualGroup::totalHeight() const
@@ -243,20 +224,7 @@ int VisualGroup::totalHeight() const
 
 int VisualGroup::headerHeight()
 {
-    QFont font(QApplication::font());
-    font.setBold(true);
-    QFontMetrics fontMetrics(font);
-
-    const int height = fontMetrics.height() + 1 /* 1 pixel-width gradient */
-                       + 11 /* top and bottom separation */;
-    return height;
-    /*
-    int raw = view->viewport()->fontMetrics().height() + 4;
-    // add english. maybe. depends on font height.
-    if (raw % 2 == 0)
-        raw++;
-    return std::min(raw, 25);
-    */
+    return QFontMetrics(headerFont()).height() + 14;
 }
 
 int VisualGroup::contentHeight() const

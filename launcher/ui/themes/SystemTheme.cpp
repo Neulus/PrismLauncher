@@ -37,7 +37,6 @@
 #include <QApplication>
 #include <QStyle>
 #include <QStyleFactory>
-#include "HintOverrideProxyStyle.h"
 #include "ThemeManager.h"
 
 // See https://github.com/MultiMC/Launcher/issues/1790
@@ -54,7 +53,7 @@ void SystemTheme::apply(bool initial)
 {
     // See S_NATIVE_STYLES comment
     if (initial && S_NATIVE_STYLES.contains(m_themeName)) {
-        QApplication::setStyle(new HintOverrideProxyStyle(QStyleFactory::create(qtTheme())));
+        QApplication::setStyle(createStyle());
         return;
     }
 

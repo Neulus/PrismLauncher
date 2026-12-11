@@ -46,19 +46,22 @@
 
 #include "minecraft/auth/MinecraftAccount.h"
 
-class EditableLabel;
+class AccountBadge;
+class ChromeButton;
 class LaunchController;
 class NewsChecker;
 class QLabel;
 class QTextEdit;
 class QToolButton;
 class InstanceProxyModel;
+class InstanceSidebar;
 class MinecraftInstance;
 class MinecraftLauncher;
 class BaseProfilerFactory;
 class InstanceView;
 class KonamiCode;
 class InstanceTask;
+class WindowHeader;
 
 namespace Ui {
 class MainWindow;
@@ -81,9 +84,6 @@ class MainWindow : public QMainWindow {
     void processURLs(QList<QUrl> urls);
    signals:
     void isClosing();
-
-   protected:
-    QMenu* createPopupMenu() override;
 
    private slots:
     void onCatToggled(bool);
@@ -215,10 +215,6 @@ class MainWindow : public QMainWindow {
 
     void globalSettingsClosed();
 
-    void setStatusBarVisibility(bool);
-
-    void lockToolbars(bool);
-
 #ifndef Q_OS_MACOS
     void keyReleaseEvent(QKeyEvent* event) override;
 #endif
@@ -228,14 +224,17 @@ class MainWindow : public QMainWindow {
    private:
     void retranslateUi();
 
-    void updateInstanceToolBarOrientation(Qt::Orientation orientation);
+    void setupHeader();
+    void setupSidebar();
+    void populateMoreMenu();
+    void layoutAccountBadge();
 
     void addInstance(const QString& url = QString(), const QMap<QString, QString>& extra_info = {});
     void setCatBackground(bool enabled);
     void updateCatState();
     void updateInstanceToolIcon(QString new_icon);
     void setSelectedInstanceById(const QString& id);
-    void updateStatusCenter();
+    void updateInstanceDetails();
     void setInstanceActionsEnabled(bool enabled);
 
     void runModalTask(Task* task);
@@ -248,15 +247,14 @@ class MainWindow : public QMainWindow {
     // these are managed by Qt's memory management model!
     InstanceView* view = nullptr;
     InstanceProxyModel* proxymodel = nullptr;
-    QToolButton* newsLabel = nullptr;
-    QLabel* m_statusLeft = nullptr;
-    QLabel* m_statusCenter = nullptr;
-    QToolButton* m_changeIconButton = nullptr;
-    QAction* m_instanceToolBarTopSeparator = nullptr;
-    QAction* m_instanceInfoWidget = nullptr;
-    QAction* m_catSeparator = nullptr;
-    EditableLabel* m_nameLabel = nullptr;
-    QToolButton* helpMenuButton = nullptr;
+    WindowHeader* m_header = nullptr;
+    QWidget* m_headerActions = nullptr;
+    ChromeButton* m_newsButton = nullptr;
+    QWidget* m_viewContainer = nullptr;
+    InstanceSidebar* m_sidebar = nullptr;
+    QMenu* m_moreMenu = nullptr;
+    AccountBadge* m_accountBadge = nullptr;
+    QMenu* m_accountsButtonMenu = nullptr;
     KonamiCode* secretEventFilter = nullptr;
 
     unique_qobject_ptr<NewsChecker> m_newsChecker;

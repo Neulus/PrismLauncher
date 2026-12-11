@@ -1,0 +1,21 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+    <qresource prefix="/prism-theme">
+        <file>dark/check.svg</file>
+        <file>dark/indeterminate.svg</file>
+        <file>dark/radio-dot.svg</file>
+        <file>dark/chevron-down.svg</file>
+        <file>dark/chevron-up.svg</file>
+        <file>dark/chevron-right.svg</file>
+        <file>dark/chevron-down-accent.svg</file>
+        <file>dark/menu-check.svg</file>
+        <file>light/check.svg</file>
+        <file>light/indeterminate.svg</file>
+        <file>light/radio-dot.svg</file>
+        <file>light/chevron-down.svg</file>
+        <file>light/chevron-up.svg</file>
+        <file>light/chevron-right.svg</file>
+        <file>light/chevron-down-accent.svg</file>
+        <file>light/menu-check.svg</file>
+    </qresource>
+</RCC>

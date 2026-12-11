@@ -29,7 +29,7 @@ class PageViewDelegate : public QStyledItemDelegate {
     QSize sizeHint(const QStyleOptionViewItem& option, const QModelIndex& index) const
     {
         QSize size = QStyledItemDelegate::sizeHint(option, index);
-        size.setHeight(qMax(size.height(), 32));
+        size.setHeight(qMax(size.height(), 36));
         return size;
     }
 };
@@ -86,17 +86,23 @@ class PageView : public QListView {
    public:
     PageView(QWidget* parent = 0) : QListView(parent)
     {
+        setObjectName(QStringLiteral("pageNav"));
         setSizePolicy(QSizePolicy::MinimumExpanding, QSizePolicy::Expanding);
         setItemDelegate(new PageViewDelegate(this));
         setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        setFrameShape(QFrame::NoFrame);
+        setSpacing(4);
+        setContentsMargins(8, 8, 8, 8);
+        viewport()->setAutoFillBackground(false);
     }
 
     virtual QSize sizeHint() const
     {
-        int width = sizeHintForColumn(0) + frameWidth() * 2 + 5;
+        const QMargins margins = contentsMargins();
+        int width = sizeHintForColumn(0) + frameWidth() * 2 + margins.left() + margins.right() + spacing() * 2 + 5;
         if (verticalScrollBar()->isVisible())
             width += verticalScrollBar()->width();
-        return QSize(width, 100);
+        return QSize(qMax(width, 180), 100);
     }
 
     virtual bool eventFilter(QObject* obj, QEvent* event)

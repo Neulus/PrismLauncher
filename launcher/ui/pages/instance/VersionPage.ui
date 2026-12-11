@@ -116,6 +116,9 @@
    <addaction name="actionDownload_All"/>
   </widget>
   <action name="actionChange_version">
+   <property name="icon">
+    <iconset theme="swap"/>
+   </property>
    <property name="text">
     <string>Change Version</string>
    </property>
@@ -124,6 +127,9 @@
    </property>
   </action>
   <action name="actionMove_up">
+   <property name="icon">
+    <iconset theme="arrow-up"/>
+   </property>
    <property name="text">
     <string>Move Up</string>
    </property>
@@ -132,6 +138,9 @@
    </property>
   </action>
   <action name="actionMove_down">
+   <property name="icon">
+    <iconset theme="arrow-down"/>
+   </property>
    <property name="text">
     <string>Move Down</string>
    </property>
@@ -140,6 +149,12 @@
    </property>
   </action>
   <action name="actionRemove">
+   <property name="icon">
+    <iconset theme="delete"/>
+   </property>
+   <property name="destructive" stdset="0">
+    <bool>true</bool>
+   </property>
    <property name="text">
     <string>Remove</string>
    </property>
@@ -154,6 +169,9 @@
    </property>
   </action>
   <action name="actionCustomize">
+   <property name="icon">
+    <iconset theme="customize"/>
+   </property>
    <property name="text">
     <string>Customize</string>
    </property>
@@ -162,6 +180,9 @@
    </property>
   </action>
   <action name="actionEdit">
+   <property name="icon">
+    <iconset theme="edit"/>
+   </property>
    <property name="text">
     <string>Edit</string>
    </property>
@@ -170,6 +191,9 @@
    </property>
   </action>
   <action name="actionRevert">
+   <property name="icon">
+    <iconset theme="revert"/>
+   </property>
    <property name="text">
     <string>Revert</string>
    </property>
@@ -178,6 +202,9 @@
    </property>
   </action>
   <action name="actionInstall_Loader">
+   <property name="icon">
+    <iconset theme="loadermods"/>
+   </property>
    <property name="text">
     <string>Install Loader</string>
    </property>
@@ -186,6 +213,9 @@
    </property>
   </action>
   <action name="actionAdd_to_Minecraft_jar">
+   <property name="icon">
+    <iconset theme="jar-add"/>
+   </property>
    <property name="text">
     <string>Add to Minecraft.jar</string>
    </property>
@@ -194,11 +224,17 @@
    </property>
   </action>
   <action name="actionReplace_Minecraft_jar">
+   <property name="icon">
+    <iconset theme="jar-replace"/>
+   </property>
    <property name="text">
     <string>Replace Minecraft.jar</string>
    </property>
   </action>
   <action name="actionAdd_Agents">
+   <property name="icon">
+    <iconset theme="agent"/>
+   </property>
    <property name="text">
     <string>Add Agents</string>
    </property>
@@ -207,6 +243,9 @@
    </property>
   </action>
   <action name="actionAdd_Empty">
+   <property name="icon">
+    <iconset theme="file-add"/>
+   </property>
    <property name="text">
     <string>Add Empty</string>
    </property>
@@ -215,6 +254,9 @@
    </property>
   </action>
   <action name="actionReload">
+   <property name="icon">
+    <iconset theme="refresh"/>
+   </property>
    <property name="text">
     <string>Reload</string>
    </property>
@@ -223,6 +265,9 @@
    </property>
   </action>
   <action name="actionDownload_All">
+   <property name="icon">
+    <iconset theme="download"/>
+   </property>
    <property name="text">
     <string>Download all</string>
    </property>
@@ -231,6 +276,9 @@
    </property>
   </action>
   <action name="actionMinecraftFolder">
+   <property name="icon">
+    <iconset theme="viewfolder"/>
+   </property>
    <property name="text">
     <string>Open .minecraft</string>
    </property>
@@ -239,6 +287,9 @@
    </property>
   </action>
   <action name="actionLibrariesFolder">
+   <property name="icon">
+    <iconset theme="library"/>
+   </property>
    <property name="text">
     <string>Open libraries</string>
    </property>
@@ -247,6 +298,9 @@
    </property>
   </action>
   <action name="actionImport_Components">
+   <property name="icon">
+    <iconset theme="import"/>
+   </property>
    <property name="text">
     <string>Import Components</string>
    </property>

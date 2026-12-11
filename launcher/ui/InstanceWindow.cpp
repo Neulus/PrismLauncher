@@ -44,6 +44,7 @@
 #include <QScrollBar>
 #include <QTimer>
 
+#include "ui/widgets/ChromeButton.h"
 #include "ui/widgets/PageContainer.h"
 
 #include "InstancePageProvider.h"
@@ -75,9 +76,10 @@ InstanceWindow::InstanceWindow(MinecraftInstance* instance, QWidget* parent) : Q
 
     // Add custom buttons to the page container layout.
     {
-        auto horizontalLayout = new QHBoxLayout(this);
+        auto horizontalLayout = new QHBoxLayout;
         horizontalLayout->setObjectName(QStringLiteral("horizontalLayout"));
-        horizontalLayout->setContentsMargins(0, 0, 6, 6);
+        horizontalLayout->setContentsMargins(0, 0, 0, 0);
+        horizontalLayout->setSpacing(8);
 
         auto btnHelp = new QPushButton(this);
         btnHelp->setText(tr("Help"));
@@ -92,6 +94,9 @@ InstanceWindow::InstanceWindow(MinecraftInstance* instance, QWidget* parent) : Q
         m_launchButton->setToolTip(tr("Launch the instance"));
         m_launchButton->setPopupMode(QToolButton::MenuButtonPopup);
         m_launchButton->setMinimumWidth(80);  // HACK!!
+        m_launchButton->setProperty("accent", true);
+        // tool buttons get a smaller font than push buttons on macOS
+        m_launchButton->setFont(QApplication::font("QPushButton"));
         horizontalLayout->addWidget(m_launchButton);
         connect(m_launchButton, &QPushButton::clicked, this, [this] { APPLICATION->launch(m_instance); });
 
@@ -172,10 +177,12 @@ void InstanceWindow::updateButtons()
     m_killButton->setEnabled(running);
 
     QMenu* launchMenu = m_launchButton->menu();
-    if (launchMenu)
+    if (launchMenu) {
         launchMenu->clear();
-    else
+    } else {
         launchMenu = new QMenu(this);
+        Chrome::keepMenuApart(m_launchButton, launchMenu);
+    }
     m_instance->populateLaunchMenu(launchMenu);
     m_launchButton->setMenu(launchMenu);
 }

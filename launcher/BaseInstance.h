@@ -223,7 +223,8 @@ class BaseInstance : public QObject {
      */
     virtual QStringList getLogFileSearchPaths() = 0;
 
-    virtual QString getStatusbarDescription() = 0;
+    /// Returns lines that describe the instance. The most important line comes first.
+    virtual QStringList getStatusDetails() = 0;
 
     /// FIXME: this really should be elsewhere...
     virtual QString instanceConfigFolder() const = 0;

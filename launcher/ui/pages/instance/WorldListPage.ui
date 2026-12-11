@@ -100,46 +100,79 @@
    <addaction name="actionView_Folder"/>
   </widget>
   <action name="actionAdd">
+   <property name="icon">
+    <iconset theme="add"/>
+   </property>
+   <property name="primary" stdset="0">
+    <bool>true</bool>
+   </property>
    <property name="text">
     <string>Add</string>
    </property>
   </action>
   <action name="actionJoin">
+   <property name="icon">
+    <iconset theme="launch"/>
+   </property>
    <property name="text">
     <string>Join</string>
    </property>
   </action>
   <action name="actionRename">
+   <property name="icon">
+    <iconset theme="rename"/>
+   </property>
    <property name="text">
     <string>Rename</string>
    </property>
   </action>
   <action name="actionCopy">
+   <property name="icon">
+    <iconset theme="copy"/>
+   </property>
    <property name="text">
     <string>Copy</string>
    </property>
   </action>
   <action name="actionRemove">
+   <property name="icon">
+    <iconset theme="delete"/>
+   </property>
+   <property name="destructive" stdset="0">
+    <bool>true</bool>
+   </property>
    <property name="text">
     <string>Delete</string>
    </property>
   </action>
   <action name="actionCopy_Seed">
+   <property name="icon">
+    <iconset theme="seed"/>
+   </property>
    <property name="text">
     <string>Copy Seed</string>
    </property>
   </action>
   <action name="actionRefresh">
+   <property name="icon">
+    <iconset theme="refresh"/>
+   </property>
    <property name="text">
     <string>Refresh</string>
    </property>
   </action>
   <action name="actionView_Folder">
+   <property name="icon">
+    <iconset theme="viewfolder"/>
+   </property>
    <property name="text">
     <string>View Folder</string>
    </property>
   </action>
   <action name="actionReset_Icon">
+   <property name="icon">
+    <iconset theme="reset"/>
+   </property>
    <property name="text">
     <string>Reset Icon</string>
    </property>
@@ -148,6 +181,9 @@
    </property>
   </action>
   <action name="actionWorldTools">
+   <property name="icon">
+    <iconset theme="externaltools"/>
+   </property>
    <property name="text">
     <string>Tools</string>
    </property>
@@ -156,6 +192,9 @@
    </property>
   </action>
   <action name="actionData_Packs">
+   <property name="icon">
+    <iconset theme="datapacks"/>
+   </property>
    <property name="text">
     <string>Data Packs</string>
    </property>

@@ -40,6 +40,9 @@ void ThemeManager::setTitlebarColorOnMac(WId windowId, const QColor& color)
 
 void ThemeManager::setTitlebarColorOfAllWindowsOnMac(const QColor& color)
 {
+    // make native window parts and dialogs match the theme instead of the system appearance
+    NSApp.appearance = [NSAppearance appearanceNamed:color.lightnessF() < 0.5 ? NSAppearanceNameDarkAqua : NSAppearanceNameAqua];
+
     NSArray<NSWindow*>* windows = [NSApp windows];
     for (NSWindow* window : windows) {
         setTitlebarColorOnMac((WId)window.contentView, color);
