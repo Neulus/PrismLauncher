@@ -1086,6 +1086,11 @@ QColor PrismTheme::fadeColor()
     return m_tokens.window;
 }
 
+bool PrismTheme::wantsGlassBackground()
+{
+    return true;
+}
+
 LogColors PrismTheme::logColorScheme()
 {
     const PrismTokens& t = m_tokens;

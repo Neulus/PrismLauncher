@@ -20,6 +20,8 @@
 
 #include <AppKit/AppKit.h>
 
+#include "ui/MacWindowChrome.h"
+
 void ThemeManager::setTitlebarColorOnMac(WId windowId, const QColor& color)
 {
     if (windowId == 0) {
@@ -34,8 +36,11 @@ void ThemeManager::setTitlebarColorOnMac(WId windowId, const QColor& color)
         return;
     }
     window.titlebarAppearsTransparent = YES;
+    // a color would cover what the glass refracts
+    if (MacWindowChrome::hasGlassBackground(window)) {
+        return;
+    }
     window.backgroundColor = [NSColor colorWithRed:color.redF() green:color.greenF() blue:color.blueF() alpha:color.alphaF()];
-
 }
 
 void ThemeManager::setTitlebarColorOfAllWindowsOnMac(const QColor& color)

@@ -57,6 +57,8 @@ class ThemeManager {
     QList<CatPack*> getValidCatPacks();
 
     const LogColors& getLogColors() { return m_logColors; }
+    /// Returns the application theme that is applied, or nullptr before one is.
+    ITheme* currentTheme() const { return m_currentTheme; }
 
     void refresh();
 
@@ -70,6 +72,7 @@ class ThemeManager {
     QPalette m_defaultPalette;
     QString m_defaultStyle;
     LogColors m_logColors;
+    ITheme* m_currentTheme = nullptr;
 
     void initializeThemes();
     void initializeCatPacks();

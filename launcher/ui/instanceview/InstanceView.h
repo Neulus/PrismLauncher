@@ -82,6 +82,9 @@ class InstanceView : public QAbstractItemView {
     void setPaintCat(bool visible);
     /// Content scrolls under a widget of this size floating in the bottom left corner and fades out there.
     void setBottomLeftOverlay(const QSize& size);
+    /// With a glass background, there is no color behind the view, so content fades out under the overlay by turning
+    /// transparent.
+    void setGlassBackground(bool glass);
 
    public slots:
     virtual void updateGeometries() override;
@@ -129,6 +132,7 @@ class InstanceView : public QAbstractItemView {
     QSize m_overlay;
     QImage m_scrim;
     QColor m_scrimColor;
+    bool m_glassBackground = false;
     int m_topMargin = 2;
     int m_categoryMargin = 2;
     int m_spacing = 0;

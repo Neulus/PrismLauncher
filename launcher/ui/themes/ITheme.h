@@ -65,6 +65,8 @@ class ITheme {
     virtual QStringList searchPaths() { return {}; }
     /// apply() installs the style this returns.
     virtual QStyle* createStyle();
+    /// Whether the main window shows Liquid Glass through its background where the system supports it.
+    virtual bool wantsGlassBackground() { return false; }
 
     static QPalette fadeInactive(QPalette in, qreal bias, QColor color);
     static LogColors defaultLogColors(const QPalette& palette);

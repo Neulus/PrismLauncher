@@ -228,6 +228,8 @@ class MainWindow : public QMainWindow {
     void setupSidebar();
     void populateMoreMenu();
     void layoutAccountBadge();
+    /// Shows Liquid Glass behind the window when the theme wants it and macOS can draw it.
+    void updateGlassBackground();
 
     void addInstance(const QString& url = QString(), const QMap<QString, QString>& extra_info = {});
     void setCatBackground(bool enabled);

@@ -154,6 +154,10 @@ QString profileInUseFilter(const QString& profile, bool used)
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
+    // the glass shows where the window paints nothing, which needs a window that was created translucent
+    if (MacWindowChrome::supportsGlassBackground()) {
+        setAttribute(Qt::WA_TranslucentBackground);
+    }
 
     setWindowIcon(APPLICATION->logo());
     setWindowTitle(APPLICATION->applicationDisplayName());
@@ -285,6 +289,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         m_header->actAsTitleBar(trafficLights);
         m_sidebar->setTopInset(m_header->height() - 2);
     }
+    updateGlassBackground();
 
     // The cat background
     {
@@ -458,6 +463,26 @@ void MainWindow::populateMoreMenu()
     m_moreMenu->addSeparator();
     m_moreMenu->addAction(ui->actionViewSelectedInstFolder);
     m_moreMenu->addAction(ui->actionExportInstance);
+}
+
+void MainWindow::updateGlassBackground()
+{
+    if (!MacWindowChrome::supportsGlassBackground()) {
+        return;
+    }
+    ITheme* theme = APPLICATION->themeManager()->currentTheme();
+    const bool glass = theme != nullptr && theme->wantsGlassBackground();
+    QColor tint;
+    if (glass) {
+        // enough of the theme's color to keep the text readable on any wallpaper
+        tint = theme->colorScheme().color(QPalette::Active, QPalette::Window);
+        tint.setAlphaF(0.4F);
+    }
+    MacWindowChrome::setGlassBackground(this, glass, tint);
+    // the window itself paints no background, because it is translucent
+    ui->centralWidget->setAutoFillBackground(!glass);
+    m_sidebar->setGlassBackground(glass);
+    view->setGlassBackground(glass);
 }
 
 void MainWindow::layoutAccountBadge()
@@ -1660,8 +1685,17 @@ void MainWindow::closeEvent(QCloseEvent* event)
 
 void MainWindow::changeEvent(QEvent* event)
 {
-    if (event->type() == QEvent::LanguageChange) {
-        retranslateUi();
+    switch (event->type()) {
+        case QEvent::LanguageChange:
+            retranslateUi();
+            break;
+        // the theme changed, or the window entered or left full screen, where it has no rounded corners
+        case QEvent::StyleChange:
+        case QEvent::WindowStateChange:
+            updateGlassBackground();
+            break;
+        default:
+            break;
     }
     QMainWindow::changeEvent(event);
 }

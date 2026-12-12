@@ -1355,6 +1355,7 @@ if(APPLE)
         "-framework Carbon"
         "-framework Foundation"
         "-framework ApplicationServices"
+        "-framework QuartzCore"
     )
     if(Launcher_ENABLE_UPDATER)
         target_link_libraries(Launcher_logic ${SPARKLE_FRAMEWORK})

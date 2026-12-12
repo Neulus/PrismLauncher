@@ -59,6 +59,8 @@ class InstanceSidebar : public QWidget {
     /// The first line is emphasized and the rest are secondary.
     void setDetails(const QStringList& lines);
     void setRunning(bool running);
+    /// With a glass background, the panel lets the window's glass show through instead of painting its own color.
+    void setGlassBackground(bool glass);
 
    signals:
     void nameEdited(const QString& name);
@@ -97,6 +99,7 @@ class InstanceSidebar : public QWidget {
     QLabel* m_detailsLabel = nullptr;
     qreal m_scale = 0;  // 0 means no scale has been applied yet
     QStringList m_details;
+    bool m_glassBackground = false;
     bool m_resizing = false;
     qreal m_resizeStartX = 0;
     int m_resizeStartWidth = 0;

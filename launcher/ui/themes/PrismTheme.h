@@ -96,6 +96,7 @@ class PrismTheme : public FusionTheme {
     double fadeAmount() override;
     QColor fadeColor() override;
     LogColors logColorScheme() override;
+    bool wantsGlassBackground() override;
 
    private:
     const PrismTokens& m_tokens;

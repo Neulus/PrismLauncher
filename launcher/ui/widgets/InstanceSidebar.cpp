@@ -588,6 +588,15 @@ void InstanceSidebar::setRunning(bool running)
     m_playButton->setRunning(running);
 }
 
+void InstanceSidebar::setGlassBackground(bool glass)
+{
+    if (m_glassBackground == glass) {
+        return;
+    }
+    m_glassBackground = glass;
+    update();
+}
+
 void InstanceSidebar::updateDetailsLabel()
 {
     const QColor primary = palette().color(QPalette::WindowText);
@@ -615,22 +624,29 @@ void InstanceSidebar::paintEvent([[maybe_unused]] QPaintEvent* event)
     QPainter painter(this);
     const QPalette& pal = palette();
     const bool dark = Chrome::isDark(pal);
-    painter.fillRect(rect(), pal.color(QPalette::Window).darker(dark ? 130 : 104));
+    QColor fill = pal.color(QPalette::Window).darker(dark ? 130 : 104);
+    if (m_glassBackground) {
+        // only shade the glass, so the panel still stands apart from the instance grid
+        fill.setAlphaF(0.35F);
+        painter.fillRect(rect(), fill);
+    } else {
+        painter.fillRect(rect(), fill);
 
-    // paint a blue glow along the outer edges
-    constexpr int reach = 48;
-    auto glow = [&painter, this](const QPointF& from, const QPointF& to, const QColor& color, qreal strength) {
-        QColor clear = color;
-        clear.setAlphaF(0.0F);
-        QColor strong = color;
-        strong.setAlphaF(static_cast<float>(strength));
-        QLinearGradient gradient(from, to);
-        gradient.setColorAt(0.0, clear);
-        gradient.setColorAt(1.0, strong);
-        painter.fillRect(rect(), gradient);
-    };
-    glow(QPointF(width() - reach, 0), QPointF(width(), 0), dark ? QColor(18, 34, 54) : QColor(198, 214, 238), 0.85);
-    glow(QPointF(0, height() - reach), QPointF(0, height()), dark ? QColor(32, 42, 62) : QColor(206, 220, 242), 0.9);
+        // paint a blue glow along the outer edges
+        constexpr int reach = 48;
+        auto glow = [&painter, this](const QPointF& from, const QPointF& to, const QColor& color, qreal strength) {
+            QColor clear = color;
+            clear.setAlphaF(0.0F);
+            QColor strong = color;
+            strong.setAlphaF(static_cast<float>(strength));
+            QLinearGradient gradient(from, to);
+            gradient.setColorAt(0.0, clear);
+            gradient.setColorAt(1.0, strong);
+            painter.fillRect(rect(), gradient);
+        };
+        glow(QPointF(width() - reach, 0), QPointF(width(), 0), dark ? QColor(18, 34, 54) : QColor(198, 214, 238), 0.85);
+        glow(QPointF(0, height() - reach), QPointF(0, height()), dark ? QColor(32, 42, 62) : QColor(206, 220, 242), 0.9);
+    }
 
     painter.setPen(QPen(Chrome::overlay(pal, dark ? 0.11 : 0.09), 1.0));
     painter.drawLine(QPointF(0.5, 0), QPointF(0.5, height()));

@@ -77,6 +77,15 @@ void InstanceView::setBottomLeftOverlay(const QSize& size)
     viewport()->update();
 }
 
+void InstanceView::setGlassBackground(bool glass)
+{
+    if (m_glassBackground == glass) {
+        return;
+    }
+    m_glassBackground = glass;
+    viewport()->update();
+}
+
 void InstanceView::setHoveredIndex(const QModelIndex& index)
 {
     if (index == m_hoveredIndex) {
@@ -564,7 +573,12 @@ void InstanceView::paintEvent([[maybe_unused]] QPaintEvent* event)
             horizontal.setColorAt(1.0, Qt::transparent);
             scrimPainter.fillRect(QRect(QPoint(0, 0), scrimSize), horizontal);
         }
+        if (m_glassBackground) {
+            // erase what is under the scrim, as far as it is opaque, so the glass shows through
+            painter.setCompositionMode(QPainter::CompositionMode_DestinationOut);
+        }
         painter.drawImage(QPoint(0, viewport()->height() - scrimSize.height()), m_scrim);
+        painter.setCompositionMode(QPainter::CompositionMode_SourceOver);
     }
 
     /*

@@ -17,10 +17,14 @@
 
 #pragma once
 
+#include <QColor>
 #include <QRect>
 #include <QtGlobal>
 
 class QWidget;
+#ifdef __OBJC__
+@class NSWindow;
+#endif
 
 /// Lets a top-level window draw its own title bar on macOS. The functions do nothing on other platforms.
 namespace MacWindowChrome {
@@ -31,11 +35,27 @@ namespace MacWindowChrome {
 QRect extendContentIntoTitleBar(QWidget* window);
 /// Does what double-clicking a title bar does. Whether that zooms or minimizes the window depends on the user's settings.
 void performTitleBarDoubleClick(QWidget* window);
+/// Returns whether this macOS version can draw Liquid Glass. That is macOS 26 or later, with a launcher built against its SDK.
+bool supportsGlassBackground();
+/// Puts Liquid Glass behind a top-level window's content, or takes it away and makes the window opaque again. The glass
+/// only shows where the window paints nothing, so the window needs Qt::WA_TranslucentBackground set before it was created.
+/// The glass is tinted toward @p tint, as strongly as its alpha says. Call this again when the window enters or leaves
+/// full screen, because the corners change.
+void setGlassBackground(QWidget* window, bool enabled, const QColor& tint = {});
+#ifdef __OBJC__
+/// Returns whether setGlassBackground() put glass behind the window. Its background color must stay clear then.
+bool hasGlassBackground(NSWindow* window);
+#endif
 #else
 inline QRect extendContentIntoTitleBar(QWidget* /*window*/)
 {
     return {};
 }
 inline void performTitleBarDoubleClick(QWidget* /*window*/) {}
+inline bool supportsGlassBackground()
+{
+    return false;
+}
+inline void setGlassBackground(QWidget* /*window*/, bool /*enabled*/, const QColor& /*tint*/ = {}) {}
 #endif
 }  // namespace MacWindowChrome
